@@ -12,18 +12,16 @@ export class UsersService {
 
     fieldsToFormat.forEach((field) => {
       if (data[field] && typeof data[field] === 'string') {
-        data[field] = 
-          data[field].charAt(0).toUpperCase() + 
+        data[field] =
+          data[field].charAt(0).toUpperCase() +
           data[field].slice(1).toLowerCase();
       }
     });
     return data;
   }
 
-  // ✅ Optimized Bulk Insert
   async bulkCreate(users: any[]) {
     try {
-      // Format every user in the array before insertion
       const formattedUsers = users.map((user) => this.formatData(user));
       return await this.userModel.insertMany(formattedUsers);
     } catch (error) {
@@ -38,7 +36,6 @@ export class UsersService {
   }
 
   async findAll() {
-    // Sorted by date (ascending) so new entries show at the bottom
     return await this.userModel.find().sort({ date: 1 });
   }
 
@@ -49,9 +46,13 @@ export class UsersService {
   async update(id: string, user: any) {
     try {
       const formattedUser = this.formatData(user);
-      const updated = await this.userModel.findByIdAndUpdate(id, formattedUser, {
-        returnDocument: 'after', 
-      });
+      const updated = await this.userModel.findByIdAndUpdate(
+        id,
+        formattedUser,
+        {
+          returnDocument: 'after',
+        },
+      );
       return updated;
     } catch (error) {
       throw error;
