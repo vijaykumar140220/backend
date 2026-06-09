@@ -5,7 +5,6 @@ export class User {
   @Prop({ required: true })
   pxeSerialNumber: string;
 
-  // ✅ FIXED (STRING, NOT DATE)
   @Prop({ required: true })
   date: string;
 

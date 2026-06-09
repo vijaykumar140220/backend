@@ -6,7 +6,6 @@ import { Model } from 'mongoose';
 export class UsersService {
   constructor(@InjectModel('User') private userModel: Model<any>) {}
 
-  // 🛠 Helper function to format strings (e.g., "delhi" -> "Delhi")
   private formatData(data: any) {
     const fieldsToFormat = ['from', 'to', 'reason', 'serviceState', 'remarks'];
 

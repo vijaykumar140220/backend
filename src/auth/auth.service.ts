@@ -24,23 +24,18 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  // ================= REGISTER =================
-
   async register(body: any) {
     try {
       const { name, email, password, role } = body;
 
-      // CHECK EMAIL EXISTS
       const existingUser = await this.authModel.findOne({ email });
 
       if (existingUser) {
         throw new BadRequestException('Email already exists');
       }
 
-      // HASH PASSWORD
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // CREATE USER
       const user = await this.authModel.create({
         name,
         email,
@@ -48,7 +43,6 @@ export class AuthService {
         role: role || 'user',
       });
 
-      // SEND EMAIL
       const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {
@@ -90,8 +84,6 @@ export class AuthService {
     }
   }
 
-  // ================= LOGIN =================
-
   async login(body: any) {
     try {
       const { email, password } = body;
@@ -132,13 +124,9 @@ export class AuthService {
     }
   }
 
-  // ================= GET ALL USERS =================
-
   async getUsers() {
     return this.authModel.find().select('-password');
   }
-
-  // ================= GET USER BY ID =================
 
   async getUserById(id: string) {
     const user = await this.authModel.findById(id).select('-password');
@@ -149,8 +137,6 @@ export class AuthService {
 
     return user;
   }
-
-  // ================= DELETE USER =================
 
   async deleteUser(id: string) {
     const user = await this.authModel.findById(id);
@@ -167,8 +153,6 @@ export class AuthService {
     };
   }
 
-  // ================= UPDATE USER =================
-
   async updateUser(id: string, body: any) {
     const { name, email, role } = body;
 
@@ -178,9 +162,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new BadRequestException(
-        'Email already used by another user',
-      );
+      throw new BadRequestException('Email already used by another user');
     }
 
     const updatedUser = await this.authModel.findByIdAndUpdate(
