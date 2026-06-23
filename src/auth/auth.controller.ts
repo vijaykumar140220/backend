@@ -33,6 +33,16 @@ export class AuthController {
     return this.authService.getUserById(id);
   }
 
+  @Put('users/:id/password')
+  changePassword(@Param('id') id: string, @Body() body: any) {
+    return this.authService.changePassword(id, body);
+  }
+
+  @Put('users/:id/admin-reset-password')
+  adminResetPassword(@Param('id') id: string, @Body() body: any) {
+    return this.authService.adminResetPassword(id, body);
+  }
+
   @Put('users/:id')
   updateUser(@Param('id') id: string, @Body() body: any) {
     return this.authService.updateUser(id, body);

@@ -1,10 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { TransactionRegister } from '../transaction-register/transaction-register.schema';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectModel('User') private userModel: Model<any>) {}
+  constructor(
+    @InjectModel('User') private userModel: Model<any>,
+    @InjectModel(TransactionRegister.name)
+    private transactionRegisterModel: Model<TransactionRegister>,
+  ) {}
 
   private formatData(data: any) {
     const fieldsToFormat = ['from', 'to', 'reason', 'serviceState', 'remarks'];
@@ -36,6 +41,83 @@ export class UsersService {
 
   async findAll() {
     return await this.userModel.find().sort({ date: 1 });
+  }
+
+  async findLiveStatus() {
+    const latestRecords = await this.transactionRegisterModel.aggregate([
+      {
+        $addFields: {
+          serialKey: {
+            $toUpper: {
+              $trim: {
+                input: {
+                  $convert: {
+                    input: '$boxSerialNumber',
+                    to: 'string',
+                    onError: '',
+                    onNull: '',
+                  },
+                },
+              },
+            },
+          },
+          parsedDate: {
+            $convert: {
+              input: '$date',
+              to: 'date',
+              onError: null,
+              onNull: null,
+            },
+          },
+        },
+      },
+      {
+        $match: {
+          serialKey: { $ne: '' },
+        },
+      },
+      {
+        $sort: {
+          serialKey: 1,
+          parsedDate: -1,
+          updatedAt: -1,
+          createdAt: -1,
+        },
+      },
+      {
+        $group: {
+          _id: '$serialKey',
+          latest: { $first: '$$ROOT' },
+        },
+      },
+      {
+        $project: {
+          _id: '$latest._id',
+          serialNumber: '$latest.boxSerialNumber',
+          lastUpdated: '$latest.date',
+          currentCity: '$latest.toLocation',
+          location: '$latest.toOffice',
+          currentStatus: '$latest.boxStatus',
+          transactionType: '$latest.transactionType',
+          fromName: '$latest.fromName',
+          fromOffice: '$latest.fromOffice',
+          fromLocation: '$latest.fromLocation',
+          toName: '$latest.toName',
+          toOffice: '$latest.toOffice',
+          toLocation: '$latest.toLocation',
+          remarks: '$latest.remarks',
+          createdAt: '$latest.createdAt',
+          updatedAt: '$latest.updatedAt',
+        },
+      },
+      {
+        $sort: {
+          serialNumber: 1,
+        },
+      },
+    ]);
+
+    return latestRecords;
   }
 
   async findOne(id: string) {

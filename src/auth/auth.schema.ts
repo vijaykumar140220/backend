@@ -8,8 +8,20 @@ export class Auth {
   @Prop({ required: true })
   name: string;
 
+  @Prop()
+  employeeId: string;
+
   @Prop({ required: true, unique: true })
   email: string;
+
+  @Prop()
+  mobile: string;
+
+  @Prop()
+  department: string;
+
+  @Prop()
+  designation: string;
 
   @Prop({ required: true })
   password: string;
