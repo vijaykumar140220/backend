@@ -26,6 +26,7 @@ export class TransactionRegisterService {
       toOffice: this.cleanText(record.toOffice),
       toLocation: this.cleanText(record.toLocation),
       boxStatus: this.cleanText(record.boxStatus).toUpperCase(),
+      natureOfFault: this.cleanText(record.natureOfFault),
       remarks: this.cleanText(record.remarks),
     };
   }
@@ -115,6 +116,7 @@ export class TransactionRegisterService {
           toName: '$latest.toName',
           toOffice: '$latest.toOffice',
           toLocation: '$latest.toLocation',
+          natureOfFault: '$latest.natureOfFault',
           remarks: '$latest.remarks',
           createdAt: '$latest.createdAt',
           updatedAt: '$latest.updatedAt',

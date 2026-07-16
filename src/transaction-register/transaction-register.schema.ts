@@ -33,6 +33,9 @@ export class TransactionRegister {
   boxStatus: string;
 
   @Prop({ trim: true })
+  natureOfFault: string;
+
+  @Prop({ trim: true })
   remarks: string;
 }
 
